@@ -12,6 +12,9 @@
   --color-foreground: white;
   --color-gray: #282828;
   --color-inspection: blue;
+  --color-match-end: red;
+  --color-match-run: green;
+  --color-match-warning: #bfbf00;
   --color-reset: gray;
   --color-reset-armed: red;
   --color-setup: green;
@@ -57,18 +60,33 @@ body
   grid-column: 1;
   justify-content: center;
   overflow: hidden;
+  position: relative;
 }
 
 #btn_about
 {
-  background-color: var(--color-background);
+  background-color: var(--color-accent);
   border: none;
+  border-radius: 0.5em;
   color: var(--color-foreground);
   font-family: monospace;
   font-size: 2rem;
   left: 0;
   position: absolute;
   top: 0;
+}
+
+#btn_swap
+{
+  background-color: var(--color-accent);
+  border: none;
+  border-radius: 0.5em;
+  bottom: 0;
+  color: var(--color-foreground);
+  font-family: monospace;
+  font-size: 2rem;
+  left: 0;
+  position: absolute;
 }
 
 #progress-bar

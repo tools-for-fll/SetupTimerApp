@@ -3,6 +3,9 @@
 // Open Source Software: you can modify and/or share it under the terms of the
 // BSD license file in the root directory of this proect.
 
+// Tracks the style of timer (setup versus match).
+let style = 0;
+
 // Tracks the timer run state.
 let running = false;
 
@@ -303,9 +306,38 @@ showAndroid()
   showDialog(dialog, [ [ "ok", 0 ]]);
 }
 
-// Updates the display.
+// Called when the swap button is pressed.
 function
-render()
+onSwap()
+{
+  let swap = document.querySelector("#btn_swap");
+
+  // Do nothing if the timer is running.
+  if(running)
+  {
+    return;
+  }
+
+  // Switch to the other timer style.
+  if(style == 0)
+  {
+    swap.innerHTML = "Match";
+    style = 1;
+  }
+  else
+  {
+    swap.innerHTML = "Setup";
+    style = 0;
+  }
+
+  // Reset and render the timer.
+  reset();
+  render();
+}
+
+// Renders the setup timer.
+function
+renderSetupTimer()
 {
   let count;
 
@@ -436,10 +468,144 @@ render()
   // Set the text shadow with the selected color.
   color = color + " 5px 5px 10px, " + color + " 5px -5px 10px, " + color +
                   " -5px -5px 10px, " + color + " -5px 5px 10px";
-  time.style.textShadow = color;
   stage.style.textShadow = color;
+  time.style.textShadow = color;
 }
 
+// Renders the match timer.
+function
+renderMatchTimer()
+{
+  let count;
+
+  // Get references to the elements of interest.
+  let progress_bar = document.querySelector("#progress-bar");
+  let progress = progress_bar.querySelector("progress");
+  let reset = document.querySelector("#reset");
+  let stage = document.querySelector("#stage");
+  let time = document.querySelector("#time");
+
+  // See if the timer is still running.
+  if(running && !done)
+  {
+    // Compute the amount of time left on the timer.
+    count = 150 - ((Date.now() - startTime) / 1000);
+    if(count < 0)
+    {
+      // The timer has expired, so reset it.
+      count = 0;
+      clearTimeout(timerId);
+      resetTimeout(0);
+      reset.querySelector("button").style.backgroundColor =
+        "var(--color-reset-armed)";
+      running = false;
+      done = true;
+    }
+  }
+  else if(done)
+  {
+    // The time left on the timer is zero if the timer is done.
+    count = 0;
+  }
+  else
+  {
+    // The time left on the timer is 2.5 minutes if the timer is reset and not
+    // started.
+    count = 150;
+  }
+
+  // Compute the percentage of the circular progress bar that is still visible.
+  let percentage = 100 - ((100 * count) / 150);
+
+  // Set the gradient on the circular progress bar based on the percentage that
+  // is still visible.
+  let gradient = "";
+  if(count == 0)
+  {
+    gradient = "var(--color-gray)";
+  }
+  else if(count <= 30)
+  {
+    gradient = "var(--color-gray) " + percentage + "%, var(--color-match-warning) 0";
+  }
+  else
+  {
+    gradient = "var(--color-gray) " + percentage + "%, var(--color-match-run) " +
+               percentage + "%, var(--color-match-run) 0";
+  }
+  progress_bar.style.setProperty("--gradient", gradient);
+
+  // Set the value of the progress bar, for use by screen readers.
+  progress.value = Math.trunc(count);
+  progress.innerHTML = Math.trunc(count);
+
+  // Convert the time left into minutes and seconds.
+  let minute = Math.trunc(Math.ceil(count) / 60);
+  let second = String(Math.trunc(Math.ceil(count) % 60)).padStart(2, "0");
+  let color;
+
+  // See if the time has expired.
+  if(count == 0)
+  {
+    // Set the message and time.
+    stage.innerHTML = "Match Over!"
+    time.innerHTML = "0:00";
+    time.style.display = "unset";
+
+    // Select the color for the background shadow.
+    color = "var(--color-match-end)";
+  }
+
+  // See if the end of the match is near.
+  else if(count <= 30)
+  {
+    // Set the message and time.
+    stage.innerHTML = "Run!"
+    time.innerHTML= "" + minute + ":" + second;
+    time.style.display = "unset";
+
+    // Select the color for the background shadow.
+    color = "var(--color-match-warning)";
+  }
+  else
+  {
+    // Set the message and time.
+    if(count == 150)
+    {
+      stage.innerHTML = "Ready!";
+    }
+    else
+    {
+      stage.innerHTML = "Run!"
+    }
+    time.innerHTML= "" + minute + ":" + second;
+    time.style.display = "unset";
+
+    // Select the color for the background shadow.
+    color = "var(--color-match-run)";
+  }
+
+  // Set the text shadow with the selected color.
+  color = color + " 5px 5px 10px, " + color + " 5px -5px 10px, " + color +
+                  " -5px -5px 10px, " + color + " -5px 5px 10px";
+  stage.style.textShadow = color;
+  time.style.textShadow = color;
+}
+
+// Updates the display.
+function
+render()
+{
+  // Render the timer that is selected.
+  if(style == 0)
+  {
+    renderSetupTimer();
+  }
+  else
+  {
+    renderMatchTimer();
+  }
+}
 // Called every 100ms to update the display when the timer is running.
 function
 tick()
@@ -571,6 +737,8 @@ onResize(event)
   let time = document.querySelector("#time");
   let stage = document.querySelector("#stage");
   let start = document.querySelector("#start");
+  let aboutButton = document.querySelector("#btn_about");
+  let swapButton = document.querySelector("#btn_swap");
   let startButton = start.querySelector("button");
   let resetButton = document.querySelector("#reset button");
 
@@ -585,8 +753,13 @@ onResize(event)
 
     // Set the font size of the text inside the progress bar based on the width
     // of the timer div.
-    time.style.fontSize = (timer.clientWidth / 8) + "px";
     stage.style.fontSize = (timer.clientWidth / 8) + "px";
+    time.style.fontSize = (timer.clientWidth / 8) + "px";
+
+    // Set the font size of the about and swap buttons based on the width of
+    // the timer div.
+    aboutButton.style.fontSize = (timer.clientWidth / 20) + "px";
+    swapButton.style.fontSize = (timer.clientWidth / 20) + "px";
   }
   else
   {
@@ -598,8 +771,13 @@ onResize(event)
 
     // Set the font size of the text inside the progress bar based on the
     // height of the timer div.
-    time.style.fontSize = (timer.clientHeight / 8) + "px";
     stage.style.fontSize = (timer.clientHeight / 8) + "px";
+    time.style.fontSize = (timer.clientHeight / 8) + "px";
+
+    // Set the font size of the about and swap buttons based on the height of
+    // the timer div.
+    aboutButton.style.fontSize = (timer.clientHeight / 20) + "px";
+    swapButton.style.fontSize = (timer.clientHeight / 20) + "px";
   }
 
   // Set the text size and border radius of the start and reset buttons based
@@ -641,6 +819,7 @@ onLoad(event)
 
   // Add the click handlers for the various buttons.
   addEvent(document.querySelector("#btn_about"), "click", showAbout);
+  addEvent(document.querySelector("#btn_swap"), "click", onSwap);
   addEvent(document.querySelector("#btn_start"), "click", start);
   addEvent(document.querySelector("#btn_reset"), "click", reset);
   addEvent(document.querySelector("#btn_license"), "click", showLicense);
