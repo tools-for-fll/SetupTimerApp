@@ -5,7 +5,7 @@
 
 const prefix = "setup-timer-";
 
-const cacheName = `${prefix}site-v2`;
+const cacheName = `${prefix}site-v3`;
 
 const assets =
 [

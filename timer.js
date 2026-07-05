@@ -6,6 +6,9 @@
 // Tracks the style of timer (setup versus match).
 let style = 0;
 
+// The screen lock, used to keep the screen on while the timer is running.
+let wakeLock = null;
+
 // Tracks the timer run state.
 let running = false;
 
@@ -266,6 +269,12 @@ showDialog(dialog, buttons = [])
 function
 showAbout()
 {
+  // Do nothing if the timer is running.
+  if(running)
+  {
+    return;
+  }
+
   // Get the about dialog element.
   const dialog = document.querySelector("#about");
 
@@ -335,6 +344,38 @@ onSwap()
   render();
 }
 
+// Requests the screen lock.  It silently ignores not being able to obtained
+// the screen lock.
+async function
+requestWakeLock()
+{
+  // Catch errors.
+  try
+  {
+    // Request the screen lock.
+    wakeLock = await navigator.wakeLock.request();
+  }
+  catch (err)
+  {
+    // Ignore errors, if any.
+  }
+}
+
+// Releases the screen lock.
+function
+releaseWakeLock()
+{
+  // Do nothing if there is not a screen lock.
+  if(wakeLock == null)
+  {
+    return;
+  }
+
+  // Release the screen lock.
+  wakeLock.release();
+  wakeLock = null;
+}
+
 // Renders the setup timer.
 function
 renderSetupTimer()
@@ -363,6 +404,9 @@ renderSetupTimer()
         "var(--color-reset-armed)";
       running = false;
       done = true;
+
+      // Release the screen lock.
+      releaseWakeLock();
     }
   }
   else if(done)
@@ -500,6 +544,9 @@ renderMatchTimer()
         "var(--color-reset-armed)";
       running = false;
       done = true;
+
+      // Release the screen lock.
+      releaseWakeLock();
     }
   }
   else if(done)
@@ -618,7 +665,7 @@ tick()
 }
 
 // Called when the start button is pressed.
-function
+async function
 start()
 {
   // Do nothing if the timer is running.
@@ -633,6 +680,9 @@ start()
   // Mark the timer as running and not done.
   running = true;
   done = false;
+
+  // Prevent the screen from sleeping while the timer is running.
+  await requestWakeLock();
 
   // Schedule a timer to re-render the timer.
   timerId = setTimeout(tick, 100);
@@ -702,6 +752,9 @@ reset()
     // Stop the javascript timer for the timer.
     clearTimeout(timerId);
 
+    // Release the screen lock.
+    releaseWakeLock();
+
     // Mark the timer as not running.
     running = false;
   }
@@ -715,6 +768,19 @@ reset()
 
   // Re-render the timer.
   render();
+}
+
+// This function is called when the document visibility changes.
+async function
+onVisibilityChange(event)
+{
+  // See if there is a screen lock and the document has become visible.
+  if((wakeLock != null) && (document.visibilityState == "visible"))
+  {
+    // Request a new screen lock, since the previous one was released when the
+    // document lost visibility.
+    await requestWakeLock();
+  }
 }
 
 // This function is called when the window gains focus.
@@ -852,6 +918,9 @@ onLoad(event)
 
 // Generate iOS splash screens from the favicon.
 iosPWASplash("favicon.webp", "#000000");
+
+// Set the handlers for the various document events.
+addEvent(document, "visibilitychange", onVisibilityChange);
 
 // Set the handlers for various window events.
 addEvent(window, "focus", onFocus);
