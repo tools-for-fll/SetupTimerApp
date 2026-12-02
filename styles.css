@@ -67,10 +67,8 @@ body
 {
   background-color: var(--color-accent);
   border: none;
-  border-radius: 0.5em;
   color: var(--color-foreground);
   font-family: monospace;
-  font-size: 2rem;
   left: 0;
   position: absolute;
   top: 0;
@@ -80,13 +78,31 @@ body
 {
   background-color: var(--color-accent);
   border: none;
-  border-radius: 0.5em;
   bottom: 0;
   color: var(--color-foreground);
-  font-family: monospace;
-  font-size: 2rem;
   left: 0;
   position: absolute;
+}
+
+#btn_install
+{
+  background-color: var(--color-accent);
+  border: none;
+  bottom: 0;
+  color: var(--color-foreground);
+  display: none;
+  position: absolute;
+  right: 0;
+}
+
+#btn_fullscreen
+{
+  background-color: var(--color-accent);
+  border: none;
+  color: var(--color-foreground);
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 
 #progress-bar
@@ -368,6 +384,11 @@ dialog#about #android_install
 dialog#license::backdrop
 {
   background-color: #0000003f;
+}
+
+dialog#updating p
+{
+  font-size: 2.5rem;
 }
 
 @keyframes show_dialog

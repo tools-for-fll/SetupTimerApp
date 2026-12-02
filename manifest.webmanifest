@@ -4,7 +4,7 @@
   [
     "education"
   ],
-  "description": "Setup timer for the FIRST LEGO League (FLL) robot game",
+  "description": "Match timer for the FIRST LEGO League (FLL) robot game",
   "display": "standalone",
   "icons":
   [
@@ -44,26 +44,26 @@
   ],
   "id": "index.html",
   "lang": "en-US",
-  "name": "Setup Timer",
+  "name": "FLL Match Timer",
   "orientation": "portrait",
   "screenshots":
   [
     {
       "form_factor": "narrow",
-      "label": "The setup timer in portrait mode.",
+      "label": "The match timer in portrait mode.",
       "sizes": "820x1180",
       "src": "screenshots/startup_n.webp",
       "type": "image/webp"
     },
     {
       "form_factor": "wide",
-      "label": "The setup timer in landscape mode.",
+      "label": "The match timer in landscape mode.",
       "sizes": "1180x820",
       "src": "screenshots/startup_w.webp",
       "type": "image/webp"
     }
   ],
-  "short_name": "Setup Timer",
+  "short_name": "FLL Match Timer",
   "start_url": "index.html",
   "theme_color": "#000000"
 }

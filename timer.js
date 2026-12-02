@@ -34,6 +34,13 @@ let dialogStack = [];
 // The list of registered event handlers.
 var events = new Map();
 
+// The event received when an installation is possible; used to trigger the
+// installation.
+var installEvent = null;
+
+// The event received when an update is possible; used to trigger the update.
+var updateEvent = null;
+
 // Adapted from ios-pwa-splash <https://github.com/avadhesh18/iosPWASplash>
 function
 iosPWASplash(icon, color = "white")
@@ -376,6 +383,34 @@ releaseWakeLock()
   wakeLock = null;
 }
 
+// Changes the rendering of buttons when the timer is started.
+function
+disableWhileRunning()
+{
+  document.querySelector("#btn_about").style.backgroundColor =
+    "var(--color-reset)";
+  document.querySelector("#btn_swap").style.backgroundColor =
+    "var(--color-reset)";
+  document.querySelector("#btn_install").style.backgroundColor =
+    "var(--color-reset)";
+  document.querySelector("#start button").style.backgroundColor =
+    "var(--color-reset)";
+}
+
+// Changes the rendering of buttons when the timer is stopped.
+function
+enableWhileStopped()
+{
+  document.querySelector("#btn_about").style.backgroundColor =
+    "var(--color-accent)";
+  document.querySelector("#btn_swap").style.backgroundColor =
+    "var(--color-accent)";
+  document.querySelector("#btn_install").style.backgroundColor =
+    "var(--color-accent)";
+  document.querySelector("#start button").style.backgroundColor =
+    "var(--color-start)";
+}
+
 // Renders the setup timer.
 function
 renderSetupTimer()
@@ -402,6 +437,7 @@ renderSetupTimer()
       resetTimeout(0);
       reset.querySelector("button").style.backgroundColor =
         "var(--color-reset-armed)";
+      enableWhileStopped();
       running = false;
       done = true;
 
@@ -510,8 +546,14 @@ renderSetupTimer()
   }
 
   // Set the text shadow with the selected color.
-  color = color + " 5px 5px 10px, " + color + " 5px -5px 10px, " + color +
-                  " -5px -5px 10px, " + color + " -5px 5px 10px";
+  color = color +
+          " var(--shadow-plus) var(--shadow-plus) var(--shadow-size), " +
+          color +
+          " var(--shadow-plus) var(--shadow-minus) var(--shadow-size), " +
+          color +
+          " var(--shadow-minus) var(--shadow-minus) var(--shadow-size), " +
+          color +
+          " var(--shadow-minus) var(--shadow-plus) var(--shadow-size)";
   stage.style.textShadow = color;
   time.style.textShadow = color;
 }
@@ -542,6 +584,7 @@ renderMatchTimer()
       resetTimeout(0);
       reset.querySelector("button").style.backgroundColor =
         "var(--color-reset-armed)";
+      enableWhileStopped();
       running = false;
       done = true;
 
@@ -633,8 +676,14 @@ renderMatchTimer()
   }
 
   // Set the text shadow with the selected color.
-  color = color + " 5px 5px 10px, " + color + " 5px -5px 10px, " + color +
-                  " -5px -5px 10px, " + color + " -5px 5px 10px";
+  color = color +
+          " var(--shadow-plus) var(--shadow-plus) var(--shadow-size), " +
+          color +
+          " var(--shadow-plus) var(--shadow-minus) var(--shadow-size), " +
+          color +
+          " var(--shadow-minus) var(--shadow-minus) var(--shadow-size), " +
+          color +
+          " var(--shadow-minus) var(--shadow-plus) var(--shadow-size)";
   stage.style.textShadow = color;
   time.style.textShadow = color;
 }
@@ -689,6 +738,9 @@ start()
 
   // Reset the reset button.
   resetTimeout(0);
+
+  // Disable the buttons.
+  disableWhileRunning();
 
   // Render the timer.
   render();
@@ -766,6 +818,9 @@ reset()
   document.querySelector("#reset button").style.backgroundColor =
     "var(--color-reset)";
 
+  // Enable the buttons.
+  enableWhileStopped();
+
   // Re-render the timer.
   render();
 }
@@ -800,13 +855,16 @@ onResize(event)
   // Get references to the elements of interest.
   let timer = document.querySelector("#timer");
   let div = document.querySelector("#progress-bar");
-  let time = document.querySelector("#time");
   let stage = document.querySelector("#stage");
+  let time = document.querySelector("#time");
   let start = document.querySelector("#start");
   let aboutButton = document.querySelector("#btn_about");
   let swapButton = document.querySelector("#btn_swap");
+  let installButton = document.querySelector("#btn_install");
+  let fullscreenButton = document.querySelector("#btn_fullscreen");
   let startButton = start.querySelector("button");
   let resetButton = document.querySelector("#reset button");
+  let fontSize, borderRadius, padding, shadow;
 
   // See if the display is in a landscape or portrait orientation.
   if(timer.clientWidth < timer.clientHeight)
@@ -822,10 +880,14 @@ onResize(event)
     stage.style.fontSize = (timer.clientWidth / 8) + "px";
     time.style.fontSize = (timer.clientWidth / 8) + "px";
 
-    // Set the font size of the about and swap buttons based on the width of
-    // the timer div.
-    aboutButton.style.fontSize = (timer.clientWidth / 20) + "px";
-    swapButton.style.fontSize = (timer.clientWidth / 20) + "px";
+    // Set the size of the buttons based on the width of the timer div.
+    fontSize = (timer.clientWidth / 20) + "px";
+    borderRadius = (timer.clientWidth / 8) + "px";
+    padding =
+      (timer.clientWidth / 100) + "px " + (timer.clientWidth / 25) + "px";
+
+    // Set the size of the text shadow based on the width of the timer div.
+    shadow = timer.clientWidth / 100;
   }
   else
   {
@@ -840,23 +902,62 @@ onResize(event)
     stage.style.fontSize = (timer.clientHeight / 8) + "px";
     time.style.fontSize = (timer.clientHeight / 8) + "px";
 
-    // Set the font size of the about and swap buttons based on the height of
-    // the timer div.
-    aboutButton.style.fontSize = (timer.clientHeight / 20) + "px";
-    swapButton.style.fontSize = (timer.clientHeight / 20) + "px";
+    // Set the size of the based on the height of the timer div.
+    fontSize = (timer.clientHeight / 20) + "px";
+    borderRadius = (timer.clientHeight / 8) + "px"; 
+    padding =
+      (timer.clientHeight / 100) + "px " + (timer.clientHeight / 25) + "px";
+
+    // Set the size of the text shadow based on the height of the timer div.
+    shadow = timer.clientHeight / 100;
   }
+
+  // Set the size of the based on the height of the timer div.
+  aboutButton.style.fontSize = fontSize;
+  aboutButton.style.borderRadius = borderRadius;
+  aboutButton.style.padding = padding;
+  swapButton.style.fontSize = fontSize;
+  swapButton.style.borderRadius = borderRadius;
+  swapButton.style.padding = padding;
+  installButton.style.fontSize = fontSize;
+  installButton.style.borderRadius = borderRadius;
+  installButton.style.padding = padding;
+  fullscreenButton.style.fontSize = fontSize;
+  fullscreenButton.style.borderRadius = borderRadius;
+  fullscreenButton.style.padding = padding;
 
   // Set the text size and border radius of the start and reset buttons based
   // on the height of their containing div (the start div is used for both
   // since the CSS ensures that both are the same size).
   startButton.style.fontSize = (start.clientHeight / 8) + "px";
   startButton.style.borderRadius = (start.clientHeight / 8) + "px";
+  startButton.style.borderWidth = (start.clientHeight / 100) + "px";
   resetButton.style.fontSize = (start.clientHeight / 8) + "px";
   resetButton.style.borderRadius = (start.clientHeight / 8) + "px";
+  resetButton.style.borderWidth = (start.clientHeight / 100) + "px";
+
+  // Set the size and position of the text shadow.
+  document.body.style.setProperty("--shadow-plus", shadow + "px");
+  document.body.style.setProperty("--shadow-minus", "-" + shadow + "px");
+  document.body.style.setProperty("--shadow-size", (shadow * 2) + "px");
+}
+
+// This function is called when an update is ready to be installed.
+function
+onUpdateFound(event)
+{
+  // Save the update event.
+  updateEvent = event;
+
+  // Display the install/update button as an update button, allowing the user
+  // to trigger the update.
+  button = document.querySelector("#btn_install");
+  button.innerHTML = "Update";
+  button.style.display = "unset";
 }
 
 // This function is called when the document is done loading.
-function
+async function
 onLoad(event)
 {
   // Determine if the app is installed, and the platform it is running on.
@@ -886,6 +987,8 @@ onLoad(event)
   // Add the click handlers for the various buttons.
   addEvent(document.querySelector("#btn_about"), "click", showAbout);
   addEvent(document.querySelector("#btn_swap"), "click", onSwap);
+  addEvent(document.querySelector("#btn_install"), "click", onInstall);
+  addEvent(document.querySelector("#btn_fullscreen"), "click", onFullscreen);
   addEvent(document.querySelector("#btn_start"), "click", start);
   addEvent(document.querySelector("#btn_reset"), "click", reset);
   addEvent(document.querySelector("#btn_license"), "click", showLicense);
@@ -898,14 +1001,14 @@ onLoad(event)
     // Only register a service worker if not being served from localhost (in
     // other words, development).
     if((window.location.hostname !== "localhost") &&
-       (window.location.hostname !== "[::1]") && 
+       (window.location.hostname !== "[::1]") &&
        !window.location.hostname.
           match(/^127(?:\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}$/))
     {
       // Register the service worker.
       navigator.serviceWorker
         .register("sw.js")
-        .then(res => { })
+        .then(res => { res.onupdatefound = onUpdateFound })
         .catch(err => console.log("service worker not registered", err));
     }
   }
@@ -916,13 +1019,123 @@ onLoad(event)
   render();
 }
 
+// This function is called when it is possible to install the application
+// locally.
+function
+onBeforeInstallPrompt(event)
+{
+  // Save the installation event.
+  installEvent = event;
+
+  // Display the install/update button as an install button, allowing the user
+  // to trigger the install.
+  button = document.querySelector("#btn_install");
+  button.innerHTML = "Install";
+  button.style.display = "unset";
+}
+
+// This function is called when the install/update button is pressed.
+async function
+onInstall()
+{
+  // Do nothing if the timer is running.
+  if(running)
+  {
+    return;
+  }
+
+  // See if there is an update event.
+  if(updateEvent)
+  {
+    // Verify that there is an update pending.
+    if((updateEvent.target != null) && (updateEvent.target.waiting != null))
+    {
+      // Show the update dialog.
+      let result = await showDialog(document.querySelector("#updating"),
+                                    [ [ "ok", 1 ], [ "cancel", 0 ] ]);
+
+      // See if the user requested the update.
+      if(result == 1)
+      {
+        // Update the application.
+        updateEvent.target.waiting.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(() => { location.reload(); }, 2000);
+      }
+
+      // There is nothing further to do.
+      return;
+    }
+  }
+
+  // See if there is an install event.
+  if((installEvent != null) && (typeof installEvent.prompt == "function"))
+  {
+    // Start the installation process, which is handled by the browser.
+    installEvent.prompt();
+  }
+}
+
+// This function is called when the full screen button is pressed.
+function
+onFullscreen()
+{
+  // See if fullscreen is enabled.
+  if(!document.fullscreenElement)
+  {
+    // Fullscreen is not enabled, so request it.
+    document.body.requestFullscreen()
+  }
+  else
+  {
+    // Fullscreen is enabled, so exit it (conditionally, so that it doesn't
+    // fail if the browser is _really_ old and doesn't support the fullscreen
+    // API).
+    document.exitFullscreen?.()
+  }
+}
+
+// This function is called when a keyboard key is pressed.
+function
+onKeyPress(e)
+{
+  // Ignore this event if any of the shift keys are pressed.
+  if((e.altKey === true) || (e.ctrlKey === true) || (e.metaKey === true) ||
+     (e.shiftKey === true))
+  {
+    return;
+  }
+
+  // See if the "f" key was pressed.
+  if((e.key === "f") || (e.key === "F"))
+  {
+    // Toggle fullscreen mode.
+    onFullscreen();
+  }
+
+  // See if the "r" key was pressed.
+  if((e.key === "r") || (e.key === "R"))
+  {
+    // Reset the timer.
+    reset();
+  }
+
+  // See if the "s" key was pressed.
+  if((e.key === "s") || (e.key === "S"))
+  {
+    // Start the timer.
+    start();
+  }
+}
+
 // Generate iOS splash screens from the favicon.
 iosPWASplash("favicon.webp", "#000000");
 
 // Set the handlers for the various document events.
+addEvent(document, "keypress", onKeyPress)
 addEvent(document, "visibilitychange", onVisibilityChange);
 
 // Set the handlers for various window events.
+addEvent(window, "beforeinstallprompt", onBeforeInstallPrompt);
 addEvent(window, "focus", onFocus);
 addEvent(window, "load", onLoad);
 addEvent(window, "resize", onResize);

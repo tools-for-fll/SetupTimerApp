@@ -7,18 +7,18 @@ license file in the root directory of this project.
 -->
 <html lang="en-us">
   <head>
-    <title>Setup Timer</title>
+    <title>FLL Match Timer</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="favicon.webp">
     <link rel="shortcut icon" href="favicon.webp">
-    <meta name="description" content="Setup timer for the FIRST LEGO League (FLL) robot game">
+    <meta name="description" content="Match timer for the FIRST LEGO League (FLL) robot game">
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Setup Timer">
+    <meta name="apple-mobile-web-app-title" content="FLL Match Timer">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="icons/icon-512x512.webp">
     <link rel="stylesheet" href="styles.css" />
@@ -29,6 +29,8 @@ license file in the root directory of this project.
       <div id="timer">
         <button id="btn_about">?</button>
         <button id="btn_swap">Setup</button>
+        <button id="btn_install"></button>
+        <button id="btn_fullscreen">FS</button>
         <div id="progress-bar">
           <progress value="180" min="0" max="180">180</progress>
           <span id="stage">Inspection</span>
@@ -44,9 +46,24 @@ license file in the root directory of this project.
         </div>
       </div>
     </div>
+    <dialog id="updating">
+      <span class="title">
+        Update
+      </span>
+      <hr>
+      <span>
+        There is an application update. Would you like to update now?
+      </span>
+      <br>
+      <br>
+      <span class="buttons">
+        <button id="cancel">Cancel</button>
+        <button id="ok">Update</button>
+      </span>
+    </dialog>
     <dialog id="ios_install">
       <span class="title">
-        Installing Setup Timer
+        Installing FLL Match Timer
       </span>
       <hr>
       <span>
@@ -76,7 +93,7 @@ license file in the root directory of this project.
     </dialog>
     <dialog id="android_install">
       <span class="title">
-        Installing Setup Timer
+        Installing FLL Match Timer
       </span>
       <hr>
       <span>
@@ -116,10 +133,10 @@ license file in the root directory of this project.
     <dialog id="about">
       <div class="container">
         <div class="logo">
-          <img src="favicon.webp" alt="Setup Timer logo"/>
+          <img src="favicon.webp" alt="FLL Match Timer logo"/>
         </div>
         <div class="info">
-          <span class="title">Setup Timer</span>
+          <span class="title">FLL Match Timer</span>
           <br>
           <span>Copyright &copy; 2026 Brian Kircher</span>
           <br>
@@ -142,9 +159,9 @@ license file in the root directory of this project.
     </dialog>
     <dialog id="license">
       <p>
-        <a href="https://github.com/tools-for-fll/SetupTimerApp"
+        <a href="https://github.com/tools-for-fll/FLLMatchTimerApp"
            target="_blank">
-          Setup Timer
+          FLL Match Timer
         </a>
       </p>
       <p>

@@ -3,9 +3,9 @@
 // Open Source Software: you can modify and/or share it under the terms of the
 // BSD license file in the root directory of this project.
 
-const prefix = "setup-timer-";
+const prefix = "fll-match-timer-";
 
-const cacheName = `${prefix}site-v3`;
+const cacheName = `${prefix}site-v1`;
 
 const assets =
 [
@@ -22,7 +22,7 @@ self.addEventListener("install", evt => {
     caches.open(cacheName).then(cache => {
       cache.addAll(assets);
     })
-  )
+  );
 });
 
 self.addEventListener("activate", async evt => {
@@ -31,13 +31,14 @@ self.addEventListener("activate", async evt => {
       return(Promise.all(
         cacheList.map(cache => {
           if((cache.substring(0, prefix.length) === prefix) &&
-             (cache !== cacheName)) {
+             (cache !== cacheName))
+          {
             return(caches.delete(cache));
           }
         })
       ));
     })
-  )
+  );
 });
 
 self.addEventListener("fetch", evt => {
@@ -46,4 +47,11 @@ self.addEventListener("fetch", evt => {
       return(res || fetch(evt.request));
     })
   );
+});
+
+self.addEventListener("message", evt => {
+  if(evt.data && (evt.data.type == "SKIP_WAITING"))
+  {
+    self.skipWaiting();
+  }
 });
